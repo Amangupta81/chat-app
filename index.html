@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wassup Chat App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f0f2f5, #d9e4f5);
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+
+        /* Chat Frame */
+        .chat-section {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 844px;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        @media (min-width: 450px) {
+            .chat-section {
+                height: 95vh;
+            }
+             .chat-section:hover {
+                transform: scale(1.01);
+            }
+        }
+
+        /* Header */
+        .brand {
+            flex-shrink: 0;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(90deg, #a11616, #e53935);
+            color: #fff;
+            border-bottom: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            flex-grow: 1;
+        }
+
+        .brand .back-arrow {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 4px;
+            transition: transform 0.2s;
+        }
+
+        .brand .back-arrow:hover {
+            transform: rotate(-20deg);
+        }
+       
+        /* Message Area */
+        .message__area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 15px 10px 15px;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            scroll-behavior: smooth;
+        }
+
+        /* Scrollbar Styling */
+        .message__area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .message__area::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .message__area::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        /* General Message Styling */
+        .message {
+            max-width: 75%;
+            margin-bottom: 12px;
+            position: relative;
+            transition: all 0.2s ease;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        
+        .message:hover {
+            transform: translateY(-2px);
+        }
+
+        .message .bubble {
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message .bubble p {
+            font-size: 15px;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        /* Incoming Messages */
+        .incoming {
+            align-self: flex-start;
+        }
+
+        .incoming .bubble {
+            background: #e4e6eb;
+            color: #111;
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        .incoming .bubble h4 {
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #a11616;
+            font-weight: 500;
+        }
+        
+        .incoming img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+
+        /* Outgoing Messages */
+        .outgoing {
+            align-self: flex-end;
+        }
+        
+        .outgoing .bubble {
+            background: #a11616;
+            color: #fff;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .outgoing .meta {
+            font-size: 11px;
+            line-height: 1;
+            align-self: flex-end;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .outgoing .meta .ticks svg {
+            stroke: rgba(255, 255, 255, 0.8);
+        }
+
+
+        /* Chat Footer */
+        .chat__footer {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #fff;
+            border-top: 1px solid #eaeaea;
+            gap: 10px;
+        }
+
+        /* Input area with icons */
+        .input-with-icons {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #f0f2f5;
+            border: 1.5px solid #d1d5db;
+            border-radius: 25px;
+            padding: 0 12px;
+            height: 48px;
+            transition: border 0.3s;
+        }
+
+        .input-with-icons:focus-within {
+            border-color: #a11616;
+        }
+
+        .input-with-icons input[type="text"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 16px;
+            padding: 12px 6px;
+            min-width: 0;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            color: #555;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .icon-btn:hover {
+            color: #a11616;
+            transform: scale(1.15);
+        }
+
+        /* Send Button */
+        .send-btn {
+            background: linear-gradient(135deg, #a11616, #e53935);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(161, 22, 22, 0.3);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(161, 22, 22, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Chat Section -->
+    <section class="chat-section">
+        <!-- Header -->
+        <header class="brand">
+            <span class="back-arrow">←</span>
+            <img src="/chat-logo.jpg" alt="Group Logo" />
+            <h1>Fun Friday Group</h1>
+        </header>
+
+        <!-- Messages Area -->
+        <main class="message__area"></main>
+
+        <!-- Footer -->
+        <footer class="chat__footer">
+            <div class="input-with-icons">
+                <input id="textarea" type="text" placeholder="Type a message ..." />
+                <button class="icon-btn" aria-label="Attach Image">
+                    <svg width="20" height="18" viewBox="0 0 20 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle">
+                        <path d="M5 4l1.157-2.314A1.5 1.5 0 0 1 7.5 1h5a1.5 1.5 0 0 1 1.343.686L15 4h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="#4D6073" />
+                    </svg>
+                </button>
+                <button class="icon-btn" aria-label="Attach File">
+                    <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle">
+                        <path d="M4 9V15.5a4 4 0 0 0 8 0V5.5a2.5 2.5 0 1 0-5 0v10" stroke="#4D6073" stroke-width="1.5" fill="none" />
+                    </svg>
+                </button>
+            </div>
+
+            <button class="send-btn" id="send-btn" aria-label="Send">
+                <svg width="18.86" height="17.6" viewBox="0 0 18.86 17.6" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle">
+                    <path d="M0.7 17L17.09 8.8L0.7 0.6L3.41 8.8L0.7 17Z" fill="#fff" />
+                </svg>
+            </button>
+        </footer>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let name;
+        let textarea = document.querySelector('#textarea');
+        let messageArea = document.querySelector('.message__area');
+        let sendBtn = document.querySelector('#send-btn');
+
+        // Ask for name
+        do {
+            name = prompt('Please enter your name: ');
+        } while (!name);
+
+        // --- Send on Enter ---
+        textarea.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter' && e.target.value.trim() !== '') {
+                sendMessage(e.target.value);
+            }
+        });
+
+        // --- Send on Button ---
+        if (sendBtn) {
+            sendBtn.addEventListener('click', () => {
+                if (textarea.value.trim() !== '') {
+                    sendMessage(textarea.value);
+                }
+            });
+        }
+
+        // --- Send message function ---
+        function sendMessage(message) {
+            let msg = {
+                user: name,
+                message: message.trim()
+            };
+
+            // Append locally
+            appendMessage(msg, 'outgoing');
+            textarea.value = '';
+            scrollToBottom();
+
+            // Emit to server
+            socket.emit('message', msg);
+        }
+
+        // --- Append message to DOM ---
+        function appendMessage(msg, type) {
+            let mainDiv = document.createElement('div');
+            mainDiv.classList.add('message', type);
+
+            let markup = '';
+            
+            if (type === 'incoming') {
+                let imageSrc = msg.userImageURL || 'https://placehold.co/28x28/e4e6eb/111?text=A'; // Default avatar
+                markup = `
+                    <img class="avatar" src="${imageSrc}" alt="User Avatar" />
+                    <div class="bubble">
+                        <h4>${msg.user}</h4>
+                        <p>${msg.message}</p>
+                    </div>
+                `;
+            } else {
+                // Outgoing with time + ticks
+                let now = new Date();
+                let hours = now.getHours() % 12 || 12;
+                let minutes = now.getMinutes().toString().padStart(2, '0');
+                let ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+                let timeString = `${hours}:${minutes} ${ampm}`;
+
+                markup = `
+                    <div class="bubble">
+                        <p>${msg.message}</p>
+                        <div class="meta">
+                            <span class="js-current-time">${timeString}</span>
+                            <span class="ticks">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:-8px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }
+            mainDiv.innerHTML = markup;
+            messageArea.appendChild(mainDiv);
+            updateMessageStatusTicks(mainDiv, 'sent'); // Example: show sent status
+        }
+
+        // --- Receive messages ---
+        socket.on('message', (msg) => {
+            appendMessage(msg, 'incoming');
+            scrollToBottom();
+        });
+
+        // --- Auto scroll ---
+        function scrollToBottom() {
+            messageArea.scrollTop = messageArea.scrollHeight;
+        }
+
+        // --- Update ticks (sent/delivered/read) ---
+        function updateMessageStatusTicks(messageElement, status) {
+            const ticksSpan = messageElement.querySelector('.ticks');
+            if (!ticksSpan) return;
+
+            const tick1 = ticksSpan.children[0];
+            const tick2 = ticksSpan.children[1];
+
+            tick1.style.stroke = '#fff'; 
+            tick2.style.stroke = '#fff';
+
+            switch (status) {
+                case 'sent':
+                    tick1.style.opacity = '1';
+                    tick2.style.opacity = '0';
+                    break;
+
+                case 'delivered':
+                    tick1.style.opacity = '1';
+                    tick2.style.opacity = '1';
+                    break;
+
+                case 'read':
+                    tick1.style.stroke = '#33AFFF';
+                    tick1.style.opacity = '1';
+                    tick2.style.stroke = '#33AFFF';
+                    tick2.style.opacity = '1';
+                    break;
+
+                default:
+                    tick1.style.opacity = '0';
+                    tick2.style.opacity = '0';
+                    break;
+            }
+        }
+        
+        // Initial scroll to bottom
+        window.onload = scrollToBottom;
+        
+        // Example to show how to update status
+        setTimeout(() => {
+            let lastOutgoing = document.querySelector('.message.outgoing:last-child');
+            if (lastOutgoing) updateMessageStatusTicks(lastOutgoing, 'delivered');
+        }, 2000);
+        setTimeout(() => {
+            let lastOutgoing = document.querySelector('.message.outgoing:last-child');
+            if (lastOutgoing) updateMessageStatusTicks(lastOutgoing, 'read');
+        }, 4000);
+    </script>
+</body>
+
+</html>
+
